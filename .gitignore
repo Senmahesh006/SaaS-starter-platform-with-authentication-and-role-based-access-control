@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+SaasStarter/App_Data/
+SaasStarter/wwwroot/uploads/
+TestResults/
