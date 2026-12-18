@@ -1,0 +1,11 @@
+@page
+@model LogoutModel
+@{
+    ViewData["Title"] = "Sign out";
+}
+<h1>Sign out?</h1>
+<p class="lead-muted">You'll need to sign in again to access your workspace.</p>
+<form method="post">
+    <button type="submit" class="btn btn-primary w-100 py-2">Sign out</button>
+</form>
+<div class="auth-divider"><a href="/Dashboard">Back to dashboard</a></div>

@@ -1,0 +1,66 @@
+@page
+@model SaasStarter.Pages.Admin.Teams.IndexModel
+@{
+    ViewData["Title"] = "Teams";
+}
+<div class="page-header">
+    <div>
+        <h1>Teams</h1>
+        <p>@Model.Teams.Count team(s)</p>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            @if (Model.Teams.Count == 0)
+            {
+                <div class="empty-state"><i class="bi bi-diagram-3"></i><p>No teams yet. Create your first team.</p></div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-app table-hover">
+                        <thead><tr><th>Team</th><th>Manager</th><th>Members</th><th>Pending invites</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var t in Model.Teams)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-page="./Edit" asp-route-id="@t.Id" class="fw-semibold text-body text-decoration-none">@t.Name</a>
+                                    <div class="small text-muted">Created @t.CreatedAt.ToString("dd MMM yyyy")</div>
+                                </td>
+                                <td class="small">
+                                    @if (t.ManagerName != null) { <div>@t.ManagerName</div><div class="text-muted">@t.ManagerEmail</div> }
+                                    else { <span class="text-muted fst-italic">Unassigned</span> }
+                                </td>
+                                <td>@t.MemberCount</td>
+                                <td>@t.PendingInvites</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-page="/Team/Index" asp-route-teamId="@t.Id" class="btn btn-sm btn-outline-secondary">Members</a>
+                                    <a asp-page="./Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Create a team</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Create" novalidate>
+                    <div class="mb-3">
+                        <label asp-for="NewTeamName" class="form-label"></label>
+                        <input asp-for="NewTeamName" class="form-control" placeholder="e.g. Customer Success" />
+                        <span asp-validation-for="NewTeamName" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i>Create team</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

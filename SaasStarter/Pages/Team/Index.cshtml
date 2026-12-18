@@ -1,0 +1,68 @@
+@page
+@model SaasStarter.Pages.Team.IndexModel
+@{
+    ViewData["Title"] = "Team members";
+}
+<div class="page-header">
+    <div>
+        <h1>Team members</h1>
+        <p>@(Model.CurrentTeam == null ? "No team selected." : $"{Model.CurrentTeam.Name} · {Model.Members.Count} member(s)" + (Model.ManagerName != null ? $" · Managed by {Model.ManagerName}" : " · No manager assigned"))</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <partial name="_TeamPicker" model="Model" />
+        @if (Model.CurrentTeam != null)
+        {
+            <a asp-page="./Invite" asp-route-teamId="@Model.CurrentTeam.Id" class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-envelope-plus me-1"></i>Invite</a>
+        }
+    </div>
+</div>
+
+@if (Model.CurrentTeam == null)
+{
+    <partial name="_NoTeam" model="Model" />
+}
+else
+{
+    <div class="card">
+        @if (Model.Members.Count == 0)
+        {
+            <div class="empty-state"><i class="bi bi-person-plus"></i><p>No members yet. Invite someone to get started.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-app">
+                    <thead><tr><th>Member</th><th>Role</th><th>Status</th><th>Joined</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var m in Model.Members)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <partial name="_Avatar" model='(m.User.FullName, m.User.ProfilePhotoUrl, "md")' />
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold">@m.User.FullName @if (m.IsManager) { <span class="badge text-bg-light border ms-1">Team manager</span> }</div>
+                                        <div class="small text-muted text-truncate">@m.User.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="@UiHelpers.RoleBadge(m.Role)">@m.Role</span></td>
+                            <td>@if (m.User.IsActive) { <span class="badge-status status-active">Active</span> } else { <span class="badge-status status-inactive">Inactive</span> }</td>
+                            <td class="small text-muted text-nowrap">@m.User.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="text-end">
+                                @if (!m.IsManager)
+                                {
+                                    <form method="post" asp-page-handler="Remove" asp-route-teamId="@Model.CurrentTeam.Id" asp-route-userId="@m.User.Id"
+                                          data-confirm="Remove @m.User.FullName from @Model.CurrentTeam.Name?" class="d-inline">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-person-dash me-1"></i>Remove</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

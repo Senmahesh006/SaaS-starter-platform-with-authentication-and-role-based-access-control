@@ -1,0 +1,18 @@
+@page
+@model ResendEmailConfirmationModel
+@{
+    ViewData["Title"] = "Resend confirmation";
+}
+<h1>Resend confirmation</h1>
+<p class="lead-muted">Enter your email and we'll send you a new confirmation link.</p>
+<form method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="mb-4">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2">Send link</button>
+</form>
+<div class="auth-divider"><a asp-page="./Login">Back to sign in</a></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,20 @@
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <div>
+        <h1>Account settings</h1>
+        <p>Manage your profile and security.</p>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-3">
+        <partial name="_ProfileNav" />
+    </div>
+    <div class="col-lg-9">
+        @RenderBody()
+    </div>
+</div>
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

@@ -1,0 +1,56 @@
+@page
+@model SaasStarter.Pages.Team.ReportsModel
+@{
+    ViewData["Title"] = "Team reports";
+    ViewData["UserNames"] = Model.UserNames;
+    var maxCount = Model.ActionCounts.Count == 0 ? 1 : Model.ActionCounts.Max(a => a.Count);
+}
+<div class="page-header">
+    <div>
+        <h1>Team reports</h1>
+        <p>@(Model.CurrentTeam?.Name ?? "No team selected")</p>
+    </div>
+    <partial name="_TeamPicker" model="Model" />
+</div>
+
+@if (Model.CurrentTeam == null)
+{
+    <partial name="_NoTeam" model="Model" />
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><span class="stat-icon indigo"><i class="bi bi-people"></i></span><div><div class="stat-value">@Model.MemberCount</div><div class="stat-label">Members (@Model.ActiveMembers active)</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><span class="stat-icon sky"><i class="bi bi-send"></i></span><div><div class="stat-value">@Model.InvitesSent</div><div class="stat-label">Invites sent</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><span class="stat-icon green"><i class="bi bi-envelope-check"></i></span><div><div class="stat-value">@Model.InvitesAccepted</div><div class="stat-label">Accepted (@Model.AcceptanceRate%)</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><span class="stat-icon amber"><i class="bi bi-hourglass-split"></i></span><div><div class="stat-value">@Model.InvitesPending</div><div class="stat-label">Pending invites</div></div></div></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header">Activity by type · last 30 days</div>
+                <div class="card-body">
+                    @if (Model.ActionCounts.Count == 0)
+                    {
+                        <div class="empty-state"><i class="bi bi-bar-chart"></i><p>No activity in the last 30 days.</p></div>
+                    }
+                    @foreach (var (action, count) in Model.ActionCounts)
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1"><span>@action</span><span class="fw-semibold">@count</span></div>
+                            <div class="progress" style="height:8px" role="progressbar" aria-label="@action" aria-valuenow="@count" aria-valuemin="0" aria-valuemax="@maxCount">
+                                <div class="progress-bar" style="width:@(100 * count / maxCount)%; background:var(--brand)"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header">Recent team activity</div>
+                <div class="card-body pt-1"><partial name="_ActivityList" model="Model.RecentActivity" /></div>
+            </div>
+        </div>
+    </div>
+}

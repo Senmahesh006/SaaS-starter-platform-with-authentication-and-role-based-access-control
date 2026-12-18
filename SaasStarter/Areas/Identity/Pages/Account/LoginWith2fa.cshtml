@@ -1,0 +1,24 @@
+@page
+@model LoginWith2faModel
+@{
+    ViewData["Title"] = "Two-factor authentication";
+}
+<h1>Two-factor authentication</h1>
+<p class="lead-muted">Enter the 6-digit code from your authenticator app.</p>
+<form method="post" asp-route-returnUrl="@Model.ReturnUrl" asp-route-rememberMe="@Model.RememberMe" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="mb-3">
+        <label asp-for="Input.TwoFactorCode" class="form-label"></label>
+        <input asp-for="Input.TwoFactorCode" class="form-control form-control-lg text-center" autocomplete="one-time-code" inputmode="numeric" autofocus />
+        <span asp-validation-for="Input.TwoFactorCode" class="text-danger small"></span>
+    </div>
+    <div class="form-check mb-4">
+        <input asp-for="Input.RememberMachine" class="form-check-input" />
+        <label asp-for="Input.RememberMachine" class="form-check-label"></label>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2">Verify</button>
+</form>
+<div class="auth-divider">
+    Lost your device? <a asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">Use a recovery code</a>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

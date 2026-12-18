@@ -1,0 +1,78 @@
+@page
+@model SaasStarter.Pages.Team.InviteModel
+@{
+    ViewData["Title"] = "Invite users";
+}
+<div class="page-header">
+    <div>
+        <h1>Invite users</h1>
+        <p>Invited people register with the link we email them and join @(Model.CurrentTeam?.Name ?? "the team") as Members. Links expire after 7 days.</p>
+    </div>
+    <partial name="_TeamPicker" model="Model" />
+</div>
+
+@if (Model.CurrentTeam == null)
+{
+    <partial name="_NoTeam" model="Model" />
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">Send an invitation to @Model.CurrentTeam.Name</div>
+                <div class="card-body">
+                    <form method="post" asp-route-teamId="@Model.CurrentTeam.Id" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" placeholder="teammate@company.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send me-1"></i>Send invite</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">Invitations</div>
+                @if (Model.Invitations.Count == 0)
+                {
+                    <div class="empty-state"><i class="bi bi-envelope"></i><p>No invitations sent yet.</p></div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-app">
+                            <thead><tr><th>Email</th><th>Status</th><th>Sent</th><th></th></tr></thead>
+                            <tbody>
+                            @foreach (var i in Model.Invitations)
+                            {
+                                var status = i.EffectiveStatus;
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-break">@i.Email</div>
+                                        <div class="small text-muted">by @(i.InvitedBy?.FullName ?? "—")</div>
+                                    </td>
+                                    <td><span class="badge-status status-@status.ToString().ToLowerInvariant()">@status</span></td>
+                                    <td class="small text-muted text-nowrap" title="Expires @i.ExpiresAt.ToString("u")">@UiHelpers.TimeAgo(i.CreatedAt)</td>
+                                    <td class="text-end">
+                                        @if (status == InvitationStatus.Pending)
+                                        {
+                                            <form method="post" asp-page-handler="Revoke" asp-route-teamId="@Model.CurrentTeam.Id" asp-route-id="@i.Id" data-confirm="Revoke the invitation for @i.Email?">
+                                                <button class="btn btn-sm btn-outline-secondary">Revoke</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

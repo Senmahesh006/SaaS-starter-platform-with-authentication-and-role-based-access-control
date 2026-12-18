@@ -1,0 +1,14 @@
+@model SaasStarter.Pages.Team.TeamPageModel
+@if (Model.IsAdmin && Model.AllTeams.Count > 0)
+{
+    <form method="get" class="d-flex align-items-center gap-2">
+        <label for="teamPicker" class="small text-muted text-nowrap">Team</label>
+        <select id="teamPicker" name="teamId" class="form-select form-select-sm" onchange="this.form.submit()">
+            @foreach (var t in Model.AllTeams)
+            {
+                <option value="@t.Id" selected="@(t.Id == Model.CurrentTeam?.Id)">@t.Name</option>
+            }
+        </select>
+        <noscript><button class="btn btn-sm btn-primary">Go</button></noscript>
+    </form>
+}

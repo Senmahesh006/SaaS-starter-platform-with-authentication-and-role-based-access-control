@@ -1,0 +1,33 @@
+@model IEnumerable<AuditLog>
+@{
+    var names = ViewData["UserNames"] as IDictionary<string, string>;
+}
+@if (!Model.Any())
+{
+    <div class="empty-state"><i class="bi bi-clock-history"></i><p>No activity yet.</p></div>
+}
+else
+{
+    <ul class="activity-list">
+        @foreach (var a in Model)
+        {
+            <li>
+                <span class="activity-icon @UiHelpers.ActionTone(a.Action)"><i class="bi @UiHelpers.ActionIcon(a.Action)"></i></span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fw-semibold">
+                        @a.Action
+                        @if (names != null && a.UserId != null && names.TryGetValue(a.UserId, out var who))
+                        {
+                            <span class="text-muted fw-normal">· @who</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(a.Details))
+                    {
+                        <div class="small text-muted text-break">@a.Details</div>
+                    }
+                </div>
+                <span class="small text-muted text-nowrap" title="@a.Timestamp.ToString("u")">@UiHelpers.TimeAgo(a.Timestamp)</span>
+            </li>
+        }
+    </ul>
+}

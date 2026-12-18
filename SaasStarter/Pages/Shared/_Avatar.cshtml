@@ -1,0 +1,9 @@
+@model (string? Name, string? PhotoUrl, string Size)
+@if (!string.IsNullOrEmpty(Model.PhotoUrl))
+{
+    <img src="@Model.PhotoUrl" alt="" class="avatar avatar-@Model.Size" />
+}
+else
+{
+    <span class="avatar avatar-@Model.Size avatar-initials">@UiHelpers.Initials(Model.Name)</span>
+}

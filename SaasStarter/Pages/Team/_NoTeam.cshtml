@@ -1,0 +1,15 @@
+@model SaasStarter.Pages.Team.TeamPageModel
+<div class="card">
+    <div class="empty-state">
+        <i class="bi bi-people"></i>
+        @if (Model.IsAdmin)
+        {
+            <p>There are no teams yet.</p>
+            <a asp-page="/Admin/Teams/Index" class="btn btn-primary btn-sm">Create a team</a>
+        }
+        else
+        {
+            <p>You're not managing a team yet. Ask an administrator to assign you as a team manager.</p>
+        }
+    </div>
+</div>

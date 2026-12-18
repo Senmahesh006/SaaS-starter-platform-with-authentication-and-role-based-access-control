@@ -1,0 +1,79 @@
+@page
+@model SaasStarter.Pages.Admin.AuditLogModel
+@{
+    ViewData["Title"] = "Audit log";
+}
+<div class="page-header">
+    <div>
+        <h1>Audit log</h1>
+        <p>Insert-only record of security and administrative events. @Model.Entries.TotalCount entries match.</p>
+    </div>
+</div>
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="filter-bar">
+            <div>
+                <label for="UserId" class="form-label small text-muted">User</label>
+                <select asp-for="UserId" class="form-select">
+                    <option value="">All users</option>
+                    @foreach (var (id, label) in Model.UserOptions) { <option value="@id">@label</option> }
+                </select>
+            </div>
+            <div>
+                <label for="EventType" class="form-label small text-muted">Action</label>
+                <select asp-for="EventType" class="form-select">
+                    <option value="">All actions</option>
+                    @foreach (var a in AuditActions.All.OrderBy(x => x)) { <option value="@a">@a</option> }
+                </select>
+            </div>
+            <div>
+                <label for="From" class="form-label small text-muted">From</label>
+                <input asp-for="From" type="date" class="form-control" />
+            </div>
+            <div>
+                <label for="To" class="form-label small text-muted">To</label>
+                <input asp-for="To" type="date" class="form-control" />
+            </div>
+            <div class="filter-actions d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+                <a asp-page="./AuditLog" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+        <div asp-validation-summary="ModelOnly" class="text-danger small mt-2"></div>
+    </div>
+</div>
+<div class="card">
+    @if (Model.Entries.TotalCount == 0)
+    {
+        <div class="empty-state"><i class="bi bi-journal"></i><p>No entries match these filters.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-app">
+                <thead><tr><th>When (UTC)</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead>
+                <tbody>
+                @foreach (var e in Model.Entries.Items)
+                {
+                    <tr>
+                        <td class="small text-nowrap">@e.Timestamp.ToString("dd MMM yyyy HH:mm:ss")</td>
+                        <td class="small">
+                            @if (e.UserId != null && Model.UserLabels.TryGetValue(e.UserId, out var name))
+                            {
+                                <a asp-page="/Admin/Users/Details" asp-route-id="@e.UserId">@name</a>
+                            }
+                            else if (e.UserId != null) { <span class="text-muted">Deleted user</span> }
+                            else { <span class="text-muted">Anonymous</span> }
+                        </td>
+                        <td class="text-nowrap"><span class="activity-icon @UiHelpers.ActionTone(e.Action) me-2" style="width:26px;height:26px"><i class="bi @UiHelpers.ActionIcon(e.Action)"></i></span><span class="small fw-semibold">@e.Action</span></td>
+                        <td class="small text-muted">@e.Entity</td>
+                        <td class="small text-muted text-break" style="max-width:380px">@e.Details</td>
+                        <td class="small"><code>@e.IpAddress</code></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<partial name="_Pager" model='new PagerModel(Model.Entries.PageNumber, Model.Entries.TotalPages, Model.Entries.TotalCount, i => Url.Page("./AuditLog", new { p = i, Model.UserId, Model.EventType, From = Model.From?.ToString("yyyy-MM-dd"), To = Model.To?.ToString("yyyy-MM-dd") })!)' />

@@ -1,0 +1,38 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Log in";
+}
+<h1>Welcome back</h1>
+<p class="lead-muted">Sign in to your account to continue.</p>
+
+<form method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+    @if (Model.ShowResendConfirmation)
+    {
+        <p class="small"><a asp-page="./ResendEmailConfirmation">Resend the confirmation email</a></p>
+    }
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label">Email</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="you@company.com" autofocus />
+        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <div class="d-flex justify-content-between">
+            <label asp-for="Input.Password" class="form-label">Password</label>
+            <a asp-page="./ForgotPassword" class="small">Forgot password?</a>
+        </div>
+        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+    </div>
+    <div class="form-check mb-4">
+        <input asp-for="Input.RememberMe" class="form-check-input" />
+        <label asp-for="Input.RememberMe" class="form-check-label"></label>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2">Log in</button>
+</form>
+<div class="auth-divider">
+    Don't have an account? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create one</a>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

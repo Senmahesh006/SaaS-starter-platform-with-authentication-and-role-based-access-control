@@ -1,0 +1,102 @@
+@page
+@model SaasStarter.Pages.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["UserNames"] = Model.UserNames;
+    var firstName = Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
+}
+<div class="page-header">
+    <div>
+        <h1>Welcome back, @firstName</h1>
+        <p>
+            @switch (Model.Role)
+            {
+                case Roles.Admin: <text>Here's what's happening across your organization.</text> break;
+                case Roles.Manager: <text>Here's how @(Model.Team?.Name ?? "your team") is doing.</text> break;
+                default: <text>Here's your recent activity@(Model.Team != null ? " · " + Model.Team.Name : "").</text> break;
+            }
+        </p>
+    </div>
+    <span class="@UiHelpers.RoleBadge(Model.Role) align-self-center">@Model.Role</span>
+</div>
+
+@if (Model.Role == Roles.Admin)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><span class="stat-icon indigo"><i class="bi bi-people"></i></span><div><div class="stat-value">@Model.TotalUsers</div><div class="stat-label">Total users</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><span class="stat-icon green"><i class="bi bi-person-check"></i></span><div><div class="stat-value">@Model.ActiveUsers</div><div class="stat-label">Active users</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><span class="stat-icon amber"><i class="bi bi-person-plus"></i></span><div><div class="stat-value">@Model.NewThisWeek</div><div class="stat-label">New sign-ups this week</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><span class="stat-icon sky"><i class="bi bi-diagram-3"></i></span><div><div class="stat-value">@Model.TeamsCount</div><div class="stat-label">Teams</div></div></div></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between"><span>Recent activity</span><a asp-page="/Admin/AuditLog" class="small fw-normal">View audit log</a></div>
+                <div class="card-body pt-1"><partial name="_ActivityList" model="Model.Activity" /></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between"><span>Newest users</span><a asp-page="/Admin/Users/Index" class="small fw-normal">All users</a></div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var u in Model.RecentSignups)
+                    {
+                        <li class="list-group-item d-flex align-items-center gap-3 py-3">
+                            <partial name="_Avatar" model='(u.FullName, u.ProfilePhotoUrl, "md")' />
+                            <div class="min-w-0 flex-grow-1">
+                                <a asp-page="/Admin/Users/Details" asp-route-id="@u.Id" class="fw-semibold text-body text-decoration-none">@u.FullName</a>
+                                <div class="small text-muted text-truncate">@u.Email</div>
+                            </div>
+                            <span class="small text-muted">@UiHelpers.TimeAgo(u.CreatedAt)</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.Role == Roles.Manager)
+{
+    @if (Model.Team == null)
+    {
+        <div class="alert alert-info">You're not assigned as the manager of a team yet. Ask an administrator to assign you.</div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-4"><div class="card stat-card"><span class="stat-icon indigo"><i class="bi bi-people"></i></span><div><div class="stat-value">@Model.TeamSize</div><div class="stat-label">Team size</div></div></div></div>
+            <div class="col-sm-6 col-xl-4"><div class="card stat-card"><span class="stat-icon amber"><i class="bi bi-envelope"></i></span><div><div class="stat-value">@Model.PendingInvites</div><div class="stat-label">Pending invites</div></div></div></div>
+            <div class="col-sm-12 col-xl-4"><div class="card stat-card"><span class="stat-icon green"><i class="bi bi-bell"></i></span><div><div class="stat-value">@Model.UnreadNotifications</div><div class="stat-label">Unread notifications</div></div></div></div>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between"><span>Team activity</span><a asp-page="/Team/Reports" class="small fw-normal">Team reports</a></div>
+                    <div class="card-body pt-1"><partial name="_ActivityList" model="Model.Activity" /></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header">Quick actions</div>
+                    <div class="card-body d-grid gap-2">
+                        <a asp-page="/Team/Invite" class="shortcut"><span class="stat-icon indigo"><i class="bi bi-envelope-plus"></i></span><div><div class="fw-semibold">Invite a teammate</div><div class="small text-muted">Send an email invitation</div></div></a>
+                        <a asp-page="/Team/Index" class="shortcut"><span class="stat-icon sky"><i class="bi bi-people"></i></span><div><div class="fw-semibold">Manage members</div><div class="small text-muted">View or remove members</div></div></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3"><a asp-page="/Profile/Index" class="shortcut"><span class="stat-icon indigo"><i class="bi bi-person-circle"></i></span><div><div class="fw-semibold">Edit profile</div><div class="small text-muted">Name, photo, phone</div></div></a></div>
+        <div class="col-sm-6 col-lg-3"><a asp-page="/Profile/ChangePassword" class="shortcut"><span class="stat-icon amber"><i class="bi bi-key"></i></span><div><div class="fw-semibold">Change password</div><div class="small text-muted">Keep your account safe</div></div></a></div>
+        <div class="col-sm-6 col-lg-3"><a asp-page="/Profile/TwoFactor" class="shortcut"><span class="stat-icon green"><i class="bi bi-shield-lock"></i></span><div><div class="fw-semibold">Two-factor auth</div><div class="small text-muted">Add an authenticator</div></div></a></div>
+        <div class="col-sm-6 col-lg-3"><a asp-page="/Notifications/Index" class="shortcut"><span class="stat-icon sky"><i class="bi bi-bell"></i></span><div><div class="fw-semibold">Notifications</div><div class="small text-muted">@Model.UnreadNotifications unread</div></div></a></div>
+    </div>
+    <div class="card">
+        <div class="card-header d-flex justify-content-between"><span>Your recent activity</span><a asp-page="/Activity/Index" class="small fw-normal">View all</a></div>
+        <div class="card-body pt-1"><partial name="_ActivityList" model="Model.Activity" /></div>
+    </div>
+}

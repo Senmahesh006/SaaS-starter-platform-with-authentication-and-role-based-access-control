@@ -1,0 +1,52 @@
+@page
+@model SaasStarter.Pages.Notifications.IndexModel
+@{
+    ViewData["Title"] = "Notifications";
+}
+<div class="page-header">
+    <div>
+        <h1>Notifications</h1>
+        <p>@Model.UnreadCount unread</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <div class="btn-group" role="group" aria-label="Filter">
+            <a asp-page="./Index" class="btn btn-sm @(Model.UnreadOnly ? "btn-outline-secondary" : "btn-secondary")">All</a>
+            <a asp-page="./Index" asp-route-UnreadOnly="true" class="btn btn-sm @(Model.UnreadOnly ? "btn-secondary" : "btn-outline-secondary")">Unread</a>
+        </div>
+        @if (Model.UnreadCount > 0)
+        {
+            <form method="post" asp-page-handler="MarkAllRead">
+                <button class="btn btn-sm btn-primary"><i class="bi bi-check2-all me-1"></i>Mark all as read</button>
+            </form>
+        }
+    </div>
+</div>
+<div class="card">
+    @if (Model.Items.TotalCount == 0)
+    {
+        <div class="empty-state"><i class="bi bi-bell-slash"></i><p>No notifications @(Model.UnreadOnly ? "unread" : "yet").</p></div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush">
+            @foreach (var n in Model.Items.Items)
+            {
+                <li class="list-group-item notification-row d-flex gap-3 align-items-start py-3 @(n.IsRead ? "" : "unread")">
+                    <span class="activity-icon @(n.IsRead ? "tone-neutral" : "tone-success")"><i class="bi bi-bell"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold">@n.Title @if (!n.IsRead) { <span class="badge bg-primary ms-1">New</span> }</div>
+                        <div class="text-muted small text-break">@n.Message</div>
+                        <div class="small text-muted mt-1" title="@n.CreatedAt.ToString("u")">@UiHelpers.TimeAgo(n.CreatedAt)</div>
+                    </div>
+                    @if (!n.IsRead)
+                    {
+                        <form method="post" asp-page-handler="MarkRead" asp-route-id="@n.Id" asp-route-UnreadOnly="@Model.UnreadOnly">
+                            <button class="btn btn-sm btn-outline-secondary text-nowrap">Mark as read</button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+<partial name="_Pager" model='new PagerModel(Model.Items.PageNumber, Model.Items.TotalPages, Model.Items.TotalCount, i => Url.Page("./Index", new { p = i, Model.UnreadOnly })!)' />

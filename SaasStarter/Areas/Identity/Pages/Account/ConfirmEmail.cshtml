@@ -1,0 +1,21 @@
+@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Confirm email";
+}
+<div class="text-center">
+    @if (Model.Succeeded)
+    {
+        <div class="stat-icon green mx-auto mb-3"><i class="bi bi-check2-circle"></i></div>
+        <h1>Email confirmed</h1>
+        <p class="lead-muted">Thanks! Your email is confirmed and your account is ready.</p>
+        <a asp-page="./Login" class="btn btn-primary w-100">Sign in</a>
+    }
+    else
+    {
+        <div class="stat-icon amber mx-auto mb-3"><i class="bi bi-exclamation-triangle"></i></div>
+        <h1>Link invalid or expired</h1>
+        <p class="lead-muted">We couldn't confirm your email with this link. Request a new one below.</p>
+        <a asp-page="./ResendEmailConfirmation" class="btn btn-primary w-100">Resend confirmation email</a>
+    }
+</div>

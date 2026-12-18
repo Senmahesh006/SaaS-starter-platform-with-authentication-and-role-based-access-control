@@ -1,0 +1,61 @@
+@page
+@model SaasStarter.Pages.Profile.IndexModel
+@{
+    ViewData["Title"] = "Profile";
+}
+<div class="card mb-4">
+    <div class="card-body d-flex align-items-center gap-4 flex-wrap">
+        <partial name="_Avatar" model='(Model.Input.FullName, Model.PhotoUrl, "lg")' />
+        <div class="flex-grow-1">
+            <h5 class="mb-1 fw-bold">@Model.Input.FullName</h5>
+            <div class="text-muted">@Model.Email</div>
+            <div class="mt-2 d-flex gap-2 flex-wrap align-items-center small">
+                <span class="@UiHelpers.RoleBadge(Model.Role)">@Model.Role</span>
+                @if (Model.TeamName != null) { <span class="text-muted"><i class="bi bi-people me-1"></i>@Model.TeamName</span> }
+                <span class="text-muted"><i class="bi bi-calendar3 me-1"></i>Member since @Model.MemberSince.ToString("MMM yyyy")</span>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+        {
+            <form method="post" asp-page-handler="RemovePhoto" data-confirm="Remove your profile photo?">
+                <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-trash me-1"></i>Remove photo</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Personal information</div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Input.FullName" class="form-label"></label>
+                    <input asp-for="Input.FullName" class="form-control" />
+                    <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input value="@Model.Email" class="form-control" disabled />
+                    <div class="form-text">Contact an administrator to change your email.</div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.PhoneNumber" class="form-label"></label>
+                    <input asp-for="Input.PhoneNumber" class="form-control" placeholder="+1 555 000 0000" />
+                    <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.Photo" class="form-label"></label>
+                    <input asp-for="Input.Photo" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="form-text">JPG, PNG or WebP, up to 2 MB.</div>
+                    <span asp-validation-for="Input.Photo" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

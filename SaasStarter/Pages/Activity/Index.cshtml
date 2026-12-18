@@ -1,0 +1,47 @@
+@page
+@model SaasStarter.Pages.Activity.IndexModel
+@{
+    ViewData["Title"] = "My activity";
+}
+<div class="page-header">
+    <div>
+        <h1>My activity</h1>
+        <p>Everything recorded against your account.</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="EventType" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Filter by action">
+            <option value="">All actions</option>
+            @foreach (var a in Model.AvailableActions)
+            {
+                <option value="@a" selected="@(a == Model.EventType)">@a</option>
+            }
+        </select>
+        <noscript><button class="btn btn-sm btn-primary">Filter</button></noscript>
+    </form>
+</div>
+<div class="card">
+    @if (Model.Entries.TotalCount == 0)
+    {
+        <div class="empty-state"><i class="bi bi-clock-history"></i><p>No activity recorded.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-app">
+                <thead><tr><th>Action</th><th>Details</th><th>IP address</th><th>When (UTC)</th></tr></thead>
+                <tbody>
+                @foreach (var e in Model.Entries.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap"><span class="activity-icon @UiHelpers.ActionTone(e.Action) me-2" style="width:28px;height:28px"><i class="bi @UiHelpers.ActionIcon(e.Action)"></i></span>@e.Action</td>
+                        <td class="small text-muted text-break" style="max-width:420px">@e.Details</td>
+                        <td class="small"><code>@e.IpAddress</code></td>
+                        <td class="small text-nowrap">@e.Timestamp.ToString("dd MMM yyyy HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<partial name="_Pager" model='new PagerModel(Model.Entries.PageNumber, Model.Entries.TotalPages, Model.Entries.TotalCount, i => Url.Page("./Index", new { p = i, Model.EventType })!)' />

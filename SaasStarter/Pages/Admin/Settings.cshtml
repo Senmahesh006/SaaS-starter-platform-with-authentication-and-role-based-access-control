@@ -1,0 +1,61 @@
+@page
+@model SaasStarter.Pages.Admin.SettingsModel
+@{
+    ViewData["Title"] = "System settings";
+}
+<div class="page-header">
+    <div>
+        <h1>System settings</h1>
+        <p>Branding, registration and password policy.</p>
+    </div>
+</div>
+<form method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Branding</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Input.CompanyName" class="form-label"></label>
+                        <input asp-for="Input.CompanyName" class="form-control" />
+                        <span asp-validation-for="Input.CompanyName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Input.LogoUrl" class="form-label"></label>
+                        <input asp-for="Input.LogoUrl" class="form-control" placeholder="https://example.com/logo.png" />
+                        <div class="form-text">Shown in the sidebar. Leave empty to use the default mark.</div>
+                        <span asp-validation-for="Input.LogoUrl" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Input.DefaultRole" class="form-label"></label>
+                        <select asp-for="Input.DefaultRole" class="form-select">
+                            @foreach (var r in SettingsService.AllowedDefaultRoles) { <option value="@r">@r</option> }
+                        </select>
+                        <div class="form-text">Role given to people who sign up on their own. Invited users always join as Members. Admin can never be a default.</div>
+                        <span asp-validation-for="Input.DefaultRole" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Password rules</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Input.PasswordMinLength" class="form-label"></label>
+                        <input asp-for="Input.PasswordMinLength" type="number" min="8" max="128" class="form-control" style="max-width:140px" />
+                        <span asp-validation-for="Input.PasswordMinLength" class="text-danger small"></span>
+                    </div>
+                    <div class="form-check form-switch mb-2"><input asp-for="Input.PasswordRequireUppercase" class="form-check-input" role="switch" /><label asp-for="Input.PasswordRequireUppercase" class="form-check-label"></label></div>
+                    <div class="form-check form-switch mb-2"><input asp-for="Input.PasswordRequireLowercase" class="form-check-input" role="switch" /><label asp-for="Input.PasswordRequireLowercase" class="form-check-label"></label></div>
+                    <div class="form-check form-switch mb-2"><input asp-for="Input.PasswordRequireDigit" class="form-check-input" role="switch" /><label asp-for="Input.PasswordRequireDigit" class="form-check-label"></label></div>
+                    <div class="form-check form-switch mb-2"><input asp-for="Input.PasswordRequireSymbol" class="form-check-input" role="switch" /><label asp-for="Input.PasswordRequireSymbol" class="form-check-label"></label></div>
+                    <div class="form-text">Applies to new passwords. Existing passwords keep working. The minimum length can't go below 8.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-4"><button type="submit" class="btn btn-primary px-4">Save settings</button></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

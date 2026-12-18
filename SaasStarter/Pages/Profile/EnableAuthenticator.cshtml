@@ -1,0 +1,33 @@
+@page
+@model SaasStarter.Pages.Profile.EnableAuthenticatorModel
+@{
+    ViewData["Title"] = "Set up authenticator";
+}
+<div class="card">
+    <div class="card-header">Set up an authenticator app</div>
+    <div class="card-body">
+        <ol class="ps-3">
+            <li class="mb-3">Install an authenticator app such as Microsoft Authenticator or Google Authenticator.</li>
+            <li class="mb-3">
+                Scan this QR code, or enter the key manually:
+                <div class="d-flex flex-wrap align-items-center gap-4 mt-3">
+                    <div class="qr-code border rounded p-2 bg-white">@Html.Raw(Model.QrCodeSvg)</div>
+                    <div>
+                        <div class="small text-muted">Setup key</div>
+                        <code class="fs-6 user-select-all" id="shared-key">@Model.SharedKey</code>
+                    </div>
+                </div>
+            </li>
+            <li>
+                Enter the 6-digit code your app shows:
+                <form method="post" class="mt-3" style="max-width:280px" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <input asp-for="Code" class="form-control form-control-lg text-center mb-2" autocomplete="one-time-code" inputmode="numeric" placeholder="123456" />
+                    <span asp-validation-for="Code" class="text-danger small d-block mb-2"></span>
+                    <button type="submit" class="btn btn-primary w-100">Verify and enable</button>
+                </form>
+            </li>
+        </ol>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

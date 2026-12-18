@@ -1,0 +1,47 @@
+@inject ISettingsService SettingsService
+@{
+    var settings = await SettingsService.GetAsync();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @settings.CompanyName</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+<div class="auth-wrapper">
+    <div class="auth-side d-none d-lg-flex">
+        <div>
+            <a href="/" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-5">
+                <span class="brand-mark brand-mark-light"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span class="fs-4 fw-bold">@settings.CompanyName</span>
+            </a>
+            <h2 class="fw-bold mb-3">Everything your team needs to get started.</h2>
+            <p class="opacity-75">Secure sign-in, team management and role-based access, ready out of the box.</p>
+            <ul class="list-unstyled mt-4 opacity-75">
+                <li class="mb-2"><i class="bi bi-shield-check me-2"></i>Two-factor authentication</li>
+                <li class="mb-2"><i class="bi bi-people me-2"></i>Teams and invitations</li>
+                <li class="mb-2"><i class="bi bi-journal-check me-2"></i>Full audit trail</li>
+            </ul>
+        </div>
+    </div>
+    <div class="auth-main">
+        <div class="auth-card">
+            <a href="/" class="d-flex d-lg-none align-items-center gap-2 text-decoration-none mb-4">
+                <span class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span class="fs-5 fw-bold text-body">@settings.CompanyName</span>
+            </a>
+            <partial name="_StatusMessage" />
+            @RenderBody()
+        </div>
+    </div>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

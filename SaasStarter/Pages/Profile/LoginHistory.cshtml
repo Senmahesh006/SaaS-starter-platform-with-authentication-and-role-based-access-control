@@ -1,0 +1,32 @@
+@page
+@model SaasStarter.Pages.Profile.LoginHistoryModel
+@{
+    ViewData["Title"] = "Login history";
+}
+<div class="card">
+    <div class="card-header">Login history</div>
+    @if (Model.Entries.TotalCount == 0)
+    {
+        <div class="empty-state"><i class="bi bi-clock-history"></i><p>No sign-ins recorded yet.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-app">
+                <thead><tr><th>Event</th><th>Details</th><th>IP address</th><th>When (UTC)</th></tr></thead>
+                <tbody>
+                @foreach (var e in Model.Entries.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap"><span class="activity-icon @UiHelpers.ActionTone(e.Action) me-2" style="width:28px;height:28px"><i class="bi @UiHelpers.ActionIcon(e.Action)"></i></span>@e.Action</td>
+                        <td class="small text-muted text-break" style="max-width:360px">@e.Details</td>
+                        <td class="small"><code>@e.IpAddress</code></td>
+                        <td class="small text-nowrap">@e.Timestamp.ToString("dd MMM yyyy HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<partial name="_Pager" model='new PagerModel(Model.Entries.PageNumber, Model.Entries.TotalPages, Model.Entries.TotalCount, i => Url.Page("./LoginHistory", new { p = i })!)' />

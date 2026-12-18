@@ -1,0 +1,118 @@
+@page "{id}"
+@model SaasStarter.Pages.Admin.Users.DetailsModel
+@{
+    ViewData["Title"] = Model.TargetUser.FullName;
+    var u = Model.TargetUser;
+}
+<nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-page="./Index">Users</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@u.FullName</li>
+    </ol>
+</nav>
+
+<div class="card mb-4">
+    <div class="card-body d-flex align-items-center gap-4 flex-wrap">
+        <partial name="_Avatar" model='(u.FullName, u.ProfilePhotoUrl, "lg")' />
+        <div class="flex-grow-1">
+            <h4 class="mb-1 fw-bold">@u.FullName @if (Model.IsSelf) { <span class="badge text-bg-light border fs-6 align-middle">You</span> }</h4>
+            <div class="text-muted">@u.Email</div>
+            <div class="mt-2 d-flex gap-3 flex-wrap small align-items-center">
+                <span class="@UiHelpers.RoleBadge(Model.CurrentRole)">@Model.CurrentRole</span>
+                @if (u.IsActive) { <span class="badge-status status-active">Active</span> } else { <span class="badge-status status-inactive">Inactive</span> }
+                @if (Model.IsLockedOut) { <span class="badge text-bg-danger">Locked out</span> }
+                <span class="text-muted"><i class="bi bi-people me-1"></i>@(Model.TeamName ?? "No team")@(Model.IsManagerOfTeam ? " (manager)" : "")</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header">Account details</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-4 text-muted fw-normal">Email confirmed</dt><dd class="col-sm-8">@(u.EmailConfirmed ? "Yes" : "No")</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Phone</dt><dd class="col-sm-8">@(u.PhoneNumber ?? "—")</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Two-factor</dt><dd class="col-sm-8">@(Model.TwoFactorEnabled ? "Enabled" : "Disabled")</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Failed attempts</dt><dd class="col-sm-8">@u.AccessFailedCount</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Created</dt><dd class="col-sm-8">@u.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">User ID</dt><dd class="col-sm-8"><code class="small">@u.Id</code></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header d-flex justify-content-between"><span>Recent activity</span>
+                <a asp-page="/Admin/AuditLog" asp-route-UserId="@u.Id" class="small fw-normal">Full audit log</a></div>
+            <div class="card-body pt-1"><partial name="_ActivityList" model="Model.RecentActivity" /></div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header">Role</div>
+            <div class="card-body">
+                @if (Model.IsSelf)
+                {
+                    <p class="text-muted small mb-0">You can't change your own role. Ask another administrator.</p>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="ChangeRole" asp-route-id="@u.Id" class="d-flex gap-2">
+                        <select asp-for="NewRole" class="form-select" aria-label="Role">
+                            @foreach (var r in Roles.All) { <option value="@r">@r</option> }
+                        </select>
+                        <button type="submit" class="btn btn-primary text-nowrap">Change role</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Team</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="ChangeTeam" asp-route-id="@u.Id" class="d-flex gap-2">
+                    <select asp-for="NewTeamId" class="form-select" aria-label="Team">
+                        <option value="">No team</option>
+                        @foreach (var t in Model.AllTeams) { <option value="@t.Id">@t.Name</option> }
+                    </select>
+                    <button type="submit" class="btn btn-outline-primary text-nowrap">Move</button>
+                </form>
+                @if (Model.IsManagerOfTeam)
+                {
+                    <div class="form-text">Moving this user also removes them as manager of @Model.TeamName.</div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Actions</div>
+            <div class="card-body d-grid gap-2">
+                <form method="post" asp-page-handler="SendReset" asp-route-id="@u.Id">
+                    <button class="btn btn-outline-secondary w-100" @(u.IsActive ? "" : "disabled")><i class="bi bi-key me-1"></i>Send password reset email</button>
+                </form>
+                @if (Model.IsLockedOut)
+                {
+                    <form method="post" asp-page-handler="Unlock" asp-route-id="@u.Id">
+                        <button class="btn btn-outline-warning w-100"><i class="bi bi-unlock me-1"></i>Unlock account</button>
+                    </form>
+                }
+                @if (!Model.IsSelf)
+                {
+                    <form method="post" asp-page-handler="ToggleActive" asp-route-id="@u.Id"
+                          data-confirm="@(u.IsActive ? $"Deactivate {u.FullName}? They will be signed out and unable to log in." : $"Activate {u.FullName}?")">
+                        @if (u.IsActive)
+                        {
+                            <button class="btn btn-outline-danger w-100"><i class="bi bi-person-x me-1"></i>Deactivate user</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-success w-100"><i class="bi bi-person-check me-1"></i>Activate user</button>
+                        }
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

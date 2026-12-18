@@ -1,0 +1,63 @@
+@page "{id:int}"
+@model SaasStarter.Pages.Admin.Teams.EditModel
+@{
+    ViewData["Title"] = $"Edit {Model.Team.Name}";
+}
+<nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-page="./Index">Teams</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Team.Name</li>
+    </ol>
+</nav>
+<div class="page-header">
+    <div>
+        <h1>@Model.Team.Name</h1>
+        <p>@Model.MemberCount member(s) · created @Model.Team.CreatedAt.ToString("dd MMM yyyy")</p>
+    </div>
+    <a asp-page="/Team/Index" asp-route-teamId="@Model.Team.Id" class="btn btn-outline-primary btn-sm">View members</a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header">Rename</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Rename" asp-route-id="@Model.Team.Id" novalidate>
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save name</button>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Manager</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AssignManager" asp-route-id="@Model.Team.Id">
+                    <div class="mb-3">
+                        <label asp-for="ManagerId" class="form-label"></label>
+                        <select asp-for="ManagerId" class="form-select">
+                            <option value="">— No manager —</option>
+                            @foreach (var m in Model.Managers) { <option value="@m.Id">@m.FullName (@m.Email)</option> }
+                        </select>
+                        <div class="form-text">Only active users with the Manager role are listed. A manager runs one team and is moved into it.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save manager</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-danger-subtle">
+            <div class="card-header text-danger">Danger zone</div>
+            <div class="card-body">
+                <p class="small text-muted">Deleting the team unassigns its @Model.MemberCount member(s) and removes its invitations. Users are not deleted.</p>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Team.Id" data-confirm="Delete @Model.Team.Name? This cannot be undone.">
+                    <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete team</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

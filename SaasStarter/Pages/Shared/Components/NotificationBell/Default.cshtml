@@ -1,0 +1,32 @@
+@model SaasStarter.ViewComponents.NotificationBellViewModel
+<div class="dropdown">
+    <button class="btn btn-icon position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="Notifications (@Model.UnreadCount unread)">
+        <i class="bi bi-bell fs-5"></i>
+        @if (Model.UnreadCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notif-badge">
+                @(Model.UnreadCount > 99 ? "99+" : Model.UnreadCount.ToString())
+            </span>
+        }
+    </button>
+    <div class="dropdown-menu dropdown-menu-end shadow notif-menu p-0">
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+            <strong>Notifications</strong>
+            <span class="text-muted small">@Model.UnreadCount unread</span>
+        </div>
+        @if (Model.Latest.Count == 0)
+        {
+            <div class="px-3 py-4 text-center text-muted small">You're all caught up.</div>
+        }
+        @foreach (var n in Model.Latest)
+        {
+            <a class="dropdown-item notif-item @(n.IsRead ? "" : "unread")" asp-page="/Notifications/Index">
+                <div class="fw-semibold text-truncate">@n.Title</div>
+                <div class="small text-muted text-truncate">@n.Message</div>
+                <div class="small text-muted">@UiHelpers.TimeAgo(n.CreatedAt)</div>
+            </a>
+        }
+        <a class="dropdown-item text-center small py-2 border-top" asp-page="/Notifications/Index">View all</a>
+    </div>
+</div>

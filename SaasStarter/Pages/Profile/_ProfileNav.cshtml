@@ -1,0 +1,6 @@
+<ul class="nav nav-pills flex-column gap-1 mb-4">
+    <li class="nav-item"><a class="nav-link @ViewContext.ActiveIf("/Profile/Index", true)" asp-page="/Profile/Index"><i class="bi bi-person me-2"></i>Profile</a></li>
+    <li class="nav-item"><a class="nav-link @ViewContext.ActiveIf("/Profile/ChangePassword")" asp-page="/Profile/ChangePassword"><i class="bi bi-key me-2"></i>Password</a></li>
+    <li class="nav-item"><a class="nav-link @(ViewContext.ActiveIf("/Profile/TwoFactor") + ViewContext.ActiveIf("/Profile/EnableAuthenticator") + ViewContext.ActiveIf("/Profile/RecoveryCodes"))" asp-page="/Profile/TwoFactor"><i class="bi bi-shield-lock me-2"></i>Two-factor auth</a></li>
+    <li class="nav-item"><a class="nav-link @ViewContext.ActiveIf("/Profile/LoginHistory")" asp-page="/Profile/LoginHistory"><i class="bi bi-clock-history me-2"></i>Login history</a></li>
+</ul>

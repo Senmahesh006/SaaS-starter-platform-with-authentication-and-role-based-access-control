@@ -1,0 +1,18 @@
+@page
+@model LoginWithRecoveryCodeModel
+@{
+    ViewData["Title"] = "Recovery code";
+}
+<h1>Use a recovery code</h1>
+<p class="lead-muted">Enter one of the recovery codes you saved when enabling two-factor authentication. Each code works once.</p>
+<form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="mb-4">
+        <label asp-for="RecoveryCode" class="form-label"></label>
+        <input asp-for="RecoveryCode" class="form-control" autocomplete="off" autofocus />
+        <span asp-validation-for="RecoveryCode" class="text-danger small"></span>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2">Sign in</button>
+</form>
+<div class="auth-divider"><a asp-page="./Login">Back to sign in</a></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

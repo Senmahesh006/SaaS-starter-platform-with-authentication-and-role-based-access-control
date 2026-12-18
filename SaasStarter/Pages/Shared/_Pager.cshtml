@@ -1,0 +1,21 @@
+@model PagerModel
+@if (Model.TotalPages > 1)
+{
+    var start = Math.Max(1, Model.PageNumber - 2);
+    var end = Math.Min(Model.TotalPages, Model.PageNumber + 2);
+    <nav aria-label="Pagination" class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+        <span class="text-muted small">Page @Model.PageNumber of @Model.TotalPages · @Model.TotalCount total</span>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@Model.UrlFor(Model.PageNumber - 1)" aria-label="Previous">&laquo;</a>
+            </li>
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == Model.PageNumber ? "active" : "")"><a class="page-link" href="@Model.UrlFor(i)">@i</a></li>
+            }
+            <li class="page-item @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@Model.UrlFor(Model.PageNumber + 1)" aria-label="Next">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}

@@ -1,0 +1,52 @@
+@inject ISettingsService SettingsService
+@{
+    var settings = await SettingsService.GetAsync();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@settings.CompanyName · @ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="public-body">
+<nav class="navbar navbar-expand-md public-nav">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+            <span class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></span>@settings.CompanyName
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="publicNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link" href="#security">Security</a></li>
+            </ul>
+            <div class="d-flex gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-primary" asp-page="/Dashboard/Index">Go to dashboard</a>
+                }
+                else
+                {
+                    <a class="btn btn-outline-primary" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+                    <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Get started</a>
+                }
+            </div>
+        </div>
+    </div>
+</nav>
+@RenderBody()
+<footer class="py-4 border-top bg-white">
+    <div class="container small text-muted d-flex justify-content-between flex-wrap gap-2">
+        <span>&copy; @DateTime.UtcNow.Year @settings.CompanyName</span>
+        <span>Built with ASP.NET Core 8</span>
+    </div>
+</footer>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

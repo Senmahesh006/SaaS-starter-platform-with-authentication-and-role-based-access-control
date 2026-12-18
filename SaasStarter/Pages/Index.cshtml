@@ -1,0 +1,80 @@
+@page
+@model IndexModel
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "The SaaS starter platform";
+}
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-pill mb-3"><i class="bi bi-stars"></i> Launch faster</span>
+                <h1 class="mb-3">Ship your SaaS with auth and teams already done.</h1>
+                <p class="lead mb-4">Secure sign-in, role-based access, team invitations, notifications and a complete audit trail. Everything you'd otherwise build in your first month.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="btn btn-primary btn-lg px-4" asp-page="/Dashboard/Index">Go to dashboard</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary btn-lg px-4" asp-area="Identity" asp-page="/Account/Register">Create free account</a>
+                        <a class="btn btn-outline-primary btn-lg px-4" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+                    }
+                </div>
+                <p class="small text-muted mt-3 mb-0"><i class="bi bi-check2 me-1"></i>No credit card required</p>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-preview">
+                    <div class="row g-3">
+                        <div class="col-6"><div class="card stat-card"><span class="stat-icon indigo"><i class="bi bi-people"></i></span><div><div class="stat-value">248</div><div class="stat-label">Total users</div></div></div></div>
+                        <div class="col-6"><div class="card stat-card"><span class="stat-icon green"><i class="bi bi-person-check"></i></span><div><div class="stat-value">231</div><div class="stat-label">Active</div></div></div></div>
+                        <div class="col-12">
+                            <div class="card"><div class="card-body">
+                                <ul class="activity-list">
+                                    <li><span class="activity-icon tone-success"><i class="bi bi-box-arrow-in-right"></i></span><div class="flex-grow-1"><div class="fw-semibold">Login</div><div class="small text-muted">Signed in with authenticator</div></div><span class="small text-muted">2m ago</span></li>
+                                    <li><span class="activity-icon tone-neutral"><i class="bi bi-envelope"></i></span><div class="flex-grow-1"><div class="fw-semibold">InviteSent</div><div class="small text-muted">Invited a new teammate</div></div><span class="small text-muted">1h ago</span></li>
+                                    <li><span class="activity-icon tone-neutral"><i class="bi bi-person-badge"></i></span><div class="flex-grow-1"><div class="fw-semibold">RoleChanged</div><div class="small text-muted">Member → Manager</div></div><span class="small text-muted">3h ago</span></li>
+                                </ul>
+                            </div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Everything you need on day one</h2>
+            <p class="text-muted">The boring-but-critical parts of a SaaS product, done right.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-shield-lock"></i></span><h5 class="fw-bold">Secure authentication</h5><p class="text-muted mb-0">Email confirmation, password reset, lockout protection and optional authenticator-app 2FA.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-person-badge"></i></span><h5 class="fw-bold">Role-based access</h5><p class="text-muted mb-0">Admin, Manager and Member roles with policies enforced on the server for every page.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-people"></i></span><h5 class="fw-bold">Teams &amp; invitations</h5><p class="text-muted mb-0">Managers invite teammates by email; invitees join their team on sign-up.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-bell"></i></span><h5 class="fw-bold">Notifications</h5><p class="text-muted mb-0">In-app and email notifications for invites, role changes, password changes and new sign-ins.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-journal-text"></i></span><h5 class="fw-bold">Audit trail</h5><p class="text-muted mb-0">Insert-only log of logins, failures, lockouts, role changes and every admin action.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-sliders"></i></span><h5 class="fw-bold">Admin console</h5><p class="text-muted mb-0">Manage users, teams, password rules and company branding from one place.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section id="security" class="py-5 bg-white border-top">
+    <div class="container py-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <h2 class="section-title">Secure by default</h2>
+                <p class="text-muted">HTTPS with HSTS, anti-forgery tokens on every form, secure HttpOnly cookies, idle session timeout and server-side validation everywhere.</p>
+            </div>
+            <div class="col-lg-6 text-lg-end">
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="btn btn-primary btn-lg px-4" asp-area="Identity" asp-page="/Account/Register">Get started</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>

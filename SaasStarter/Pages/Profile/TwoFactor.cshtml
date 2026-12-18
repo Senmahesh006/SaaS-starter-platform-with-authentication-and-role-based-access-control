@@ -1,0 +1,67 @@
+@page
+@model SaasStarter.Pages.Profile.TwoFactorModel
+@{
+    ViewData["Title"] = "Two-factor authentication";
+}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Two-factor authentication</span>
+        @if (Model.Is2faEnabled)
+        {
+            <span class="badge-status status-active">Enabled</span>
+        }
+        else
+        {
+            <span class="badge-status status-inactive">Disabled</span>
+        }
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Protect your account with a one-time code from an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password, Authy...).</p>
+
+        @if (Model.Is2faEnabled)
+        {
+            if (Model.RecoveryCodesLeft == 0)
+            {
+                <div class="alert alert-danger">You have no recovery codes left. <strong>Generate a new set</strong> before you get locked out.</div>
+            }
+            else if (Model.RecoveryCodesLeft <= 3)
+            {
+                <div class="alert alert-warning">You have @Model.RecoveryCodesLeft recovery codes left. Consider generating a new set.</div>
+            }
+            else
+            {
+                <p class="small">Recovery codes remaining: <strong>@Model.RecoveryCodesLeft</strong></p>
+            }
+
+            <div class="d-flex flex-wrap gap-2">
+                <form method="post" asp-page-handler="GenerateRecoveryCodes" data-confirm="Generating new codes invalidates your existing ones. Continue?">
+                    <button class="btn btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>New recovery codes</button>
+                </form>
+                @if (Model.IsMachineRemembered)
+                {
+                    <form method="post" asp-page-handler="ForgetBrowser"><button class="btn btn-outline-secondary">Forget this browser</button></form>
+                }
+                <form method="post" asp-page-handler="Disable" data-confirm="Disable two-factor authentication? Your account will be less secure.">
+                    <button class="btn btn-outline-danger"><i class="bi bi-shield-x me-1"></i>Disable 2FA</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <a asp-page="./EnableAuthenticator" class="btn btn-primary"><i class="bi bi-shield-plus me-1"></i>Set up authenticator app</a>
+        }
+    </div>
+</div>
+
+@if (Model.HasAuthenticator && Model.Is2faEnabled)
+{
+    <div class="card mt-4">
+        <div class="card-header">Authenticator app</div>
+        <div class="card-body">
+            <p class="text-muted small">Lost your phone or switching apps? Resetting the key disables 2FA until you scan a new QR code.</p>
+            <form method="post" asp-page-handler="ResetAuthenticator" data-confirm="This disables 2FA and invalidates your current authenticator. Continue?">
+                <button class="btn btn-outline-danger">Reset authenticator key</button>
+            </form>
+        </div>
+    </div>
+}

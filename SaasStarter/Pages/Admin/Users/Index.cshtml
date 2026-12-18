@@ -1,0 +1,79 @@
+@page
+@model SaasStarter.Pages.Admin.Users.IndexModel
+@{
+    ViewData["Title"] = "Users";
+}
+<div class="page-header">
+    <div>
+        <h1>Users</h1>
+        <p>@Model.Users.TotalCount user(s) match your filters.</p>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="filter-bar">
+            <div>
+                <label for="Search" class="form-label small text-muted">Search</label>
+                <input asp-for="Search" class="form-control" placeholder="Name or email" />
+            </div>
+            <div>
+                <label for="Role" class="form-label small text-muted">Role</label>
+                <select asp-for="Role" class="form-select">
+                    <option value="">All roles</option>
+                    @foreach (var r in Roles.All) { <option value="@r">@r</option> }
+                </select>
+            </div>
+            <div>
+                <label for="Status" class="form-label small text-muted">Status</label>
+                <select asp-for="Status" class="form-select">
+                    <option value="">Any status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+            <div class="filter-actions d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+                <a asp-page="./Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    @if (Model.Users.TotalCount == 0)
+    {
+        <div class="empty-state"><i class="bi bi-search"></i><p>No users found.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-app table-hover">
+                <thead><tr><th>User</th><th>Role</th><th>Team</th><th>Status</th><th>Created</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var u in Model.Users.Items)
+                {
+                    var role = Model.UserRoles.GetValueOrDefault(u.Id, "—");
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <partial name="_Avatar" model='(u.FullName, u.ProfilePhotoUrl, "md")' />
+                                <div class="min-w-0">
+                                    <a asp-page="./Details" asp-route-id="@u.Id" class="fw-semibold text-body text-decoration-none">@u.FullName</a>
+                                    <div class="small text-muted text-truncate">@u.Email @if (!u.EmailConfirmed) { <span class="badge text-bg-warning ms-1">Unconfirmed</span> }</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="@UiHelpers.RoleBadge(role)">@role</span></td>
+                        <td class="small">@(u.TeamId.HasValue ? Model.TeamNames.GetValueOrDefault(u.TeamId.Value, "—") : "—")</td>
+                        <td>@if (u.IsActive) { <span class="badge-status status-active">Active</span> } else { <span class="badge-status status-inactive">Inactive</span> }</td>
+                        <td class="small text-muted text-nowrap">@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td class="text-end"><a asp-page="./Details" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary">Manage</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<partial name="_Pager" model='new PagerModel(Model.Users.PageNumber, Model.Users.TotalPages, Model.Users.TotalCount, i => Url.Page("./Index", new { p = i, Model.Search, Model.Role, Model.Status })!)' />

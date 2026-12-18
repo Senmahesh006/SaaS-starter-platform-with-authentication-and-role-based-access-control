@@ -1,0 +1,45 @@
+@page
+@model SaasStarter.Pages.Admin.BillingModel
+@{
+    ViewData["Title"] = "Billing";
+}
+<div class="page-header">
+    <div>
+        <h1>Billing</h1>
+        <p>Your subscription and seat usage.</p>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    <div>
+                        <div class="text-muted small text-uppercase fw-semibold">Current plan</div>
+                        <div class="fs-3 fw-bold">@BillingModel.PlanName</div>
+                        <div class="text-muted">Free while in beta</div>
+                    </div>
+                    <span class="badge text-bg-success">Active</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between small mb-1"><span>Seats used (active users)</span><span class="fw-semibold">@Model.SeatsUsed / @BillingModel.SeatLimit</span></div>
+                <div class="progress mb-4" style="height:10px" role="progressbar" aria-label="Seat usage" aria-valuenow="@Model.SeatsUsed" aria-valuemin="0" aria-valuemax="@BillingModel.SeatLimit">
+                    <div class="progress-bar" style="width:@Model.UsagePercent%; background:var(--brand)"></div>
+                </div>
+                <button type="button" class="btn btn-primary" disabled title="Billing is not available yet"><i class="bi bi-rocket-takeoff me-1"></i>Upgrade</button>
+                <span class="small text-muted ms-2">Paid plans are coming soon.</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Plan includes</div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item"><i class="bi bi-check2 text-success me-2"></i>Up to @BillingModel.SeatLimit seats</li>
+                <li class="list-group-item"><i class="bi bi-check2 text-success me-2"></i>Unlimited teams</li>
+                <li class="list-group-item"><i class="bi bi-check2 text-success me-2"></i>Two-factor authentication</li>
+                <li class="list-group-item"><i class="bi bi-check2 text-success me-2"></i>Audit log</li>
+            </ul>
+        </div>
+    </div>
+</div>
